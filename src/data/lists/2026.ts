@@ -244,4 +244,4 @@ const items: RankItem[] = [
   },
 ];
 
-export default { config, items, draft: true } satisfies YearList;
+export default { config, items } satisfies YearList;

@@ -29,6 +29,9 @@ interface MainTopsProps {
   onPreviewYear?: (year: string) => void;
 }
 
+/** Height of the sticky ListBar, which covers the top of the viewport */
+const LIST_BAR_HEIGHT = 56;
+
 /** The entrance animation plays once per page load, not on year switches */
 let hasEntered = false;
 
@@ -181,6 +184,43 @@ const MainTops: FC<MainTopsProps> = ({
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [items, expandAndScroll]);
+
+  // Let go of an item link (#3) once its item has been in view and the reader
+  // has scrolled it away, so the URL doesn't keep pointing at it. It must be
+  // seen first: right after the hash is set, the page may still be scrolling
+  // toward the item.
+  useEffect(() => {
+    let frame = 0;
+    let rank: number | null = null;
+    let seen = false;
+    const update = () => {
+      frame = 0;
+      const hashRank = readHashRank(items);
+      if (hashRank !== rank) {
+        rank = hashRank;
+        seen = false;
+      }
+      if (rank === null) return;
+      const el = cardRefs.current.get(rank);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const inView = rect.bottom > LIST_BAR_HEIGHT && rect.top < window.innerHeight;
+      if (inView) {
+        seen = true;
+      } else if (seen) {
+        writeHashRank(null);
+        rank = null;
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [items]);
 
   // Navigate to an item: expand it and scroll to it. Scroll right away (the
   // card's top doesn't move as it expands) and again once open, in case the
