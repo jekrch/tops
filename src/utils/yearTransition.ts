@@ -61,3 +61,32 @@ export function runYearTransition(direction: YearDirection, update: () => void) 
     if (id === latestTransition) delete root.dataset.yearDirection;
   });
 }
+
+/**
+ * Apply a layout change (list <-> grid) inside a View Transition with
+ * html[data-view-morph] set, so covers marked .vt-cover fly between their
+ * old and new positions (see yearTransition.css). `afterRender` runs once the
+ * new layout is committed. Instant without the API or with reduced motion.
+ */
+export function runViewMorph(update: () => void, afterRender?: () => void) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof document.startViewTransition !== "function" || reduceMotion) {
+    flushSync(update);
+    afterRender?.();
+    return;
+  }
+
+  const root = document.documentElement;
+  root.dataset.viewMorph = "";
+
+  const transition = document.startViewTransition(async () => {
+    flushSync(update);
+    // e.g. scroll the opened item into place before the "new" snapshot
+    afterRender?.();
+    await visibleImagesReady();
+  });
+
+  transition.finished.finally(() => {
+    delete root.dataset.viewMorph;
+  });
+}

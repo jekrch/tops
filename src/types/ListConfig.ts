@@ -29,6 +29,10 @@ export interface ListContent {
   expandPrompt?: string;
   /** Label above each item's review comment (e.g., "J&J"); defaults to authorInitials */
   reviewLabel?: string;
+  /** Give the #1 item a larger, featured row (default true) */
+  featureTop?: boolean;
+  /** Offer the cover grid view alongside the list (default true) */
+  gridView?: boolean;
 }
 
 export interface ListTheme {

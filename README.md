@@ -10,9 +10,11 @@ A customizable ranked list web application built with React, TypeScript, and Tai
 
 ## Features
 
-- Responsive accordion-style layout with smooth animations
-- Configurable branding, theming, and content
-- Image galleries with lightbox viewer
+- Responsive accordion-style list, plus a cover grid view that morphs to and from it
+- Configurable branding, theming, and content; each item picks up a glow color from its own cover
+- Blur-up image loading, sample page strips, and a lightbox viewer
+- Sticky rank rail with scroll progress, keyboard shortcuts (`j`/`k`, `Esc`, `[`/`]`), and shareable item links (`#3`)
+- Social preview card and meta tags generated at build time
 - Attribution system for credits (writers, artists, etc.)
 - Free hosting via GitHub Pages
 - No backend required—just static files
@@ -90,7 +92,9 @@ const config: ListConfig = {
   content: {
     introText: "A paragraph introducing your list...",
     expandPrompt: "{tap} to expand", // Hint when nothing is expanded ({tap} = "tap"/"click")
-    reviewLabel: "YN"               // Optional label on review comments (defaults to authorInitials)
+    reviewLabel: "YN",              // Optional label on review comments (defaults to authorInitials)
+    featureTop: true,               // Optional: larger featured row for #1 (default true)
+    gridView: true                  // Optional: offer the cover grid view (default true)
   },
   theme: {
     accentColor: "#5b8592"          // Any CSS color (see Theming below)
@@ -148,7 +152,13 @@ Reference them in your config with paths starting from `/images/`:
 cover_image: "/images/items/item-name-cover.jpg"
 ```
 
-`bun run dev` and `bun run build` generate resized WebP copies of these images in `public/images/generated/` (gitignored), which the cards, thumbnails, and header use; the lightbox shows the originals. Run `bun run images` to regenerate them by hand. Remote image URLs are used as-is.
+`bun run dev` and `bun run build` generate resized WebP copies of every list image in `public/images/generated/` (gitignored), which the cards, grid, thumbnails, header, and lightbox use (zooming in the lightbox loads the original). Remote image URLs in your list files are downloaded once into `.cache/remote-images/` and resized the same way; one that can't be downloaded falls back to its original URL.
+
+The same step writes `src/generated/imageMeta.ts` (gitignored) with each image's size, a tiny blurred preview shown while it loads, and a vivid color picked from it, which tints that item's row, detail panel, and lightbox. Run `bun run images` to regenerate everything by hand.
+
+### Link previews
+
+`bun run build` also runs `bun run og`, which renders a 1200×630 preview card for the default year (`public/images/generated/og.jpg`) and writes the page title, description, and Open Graph / Twitter tags into `index.html`. Image URLs are absolute when `public/CNAME` names your domain.
 
 
 ## Theming
@@ -160,7 +170,9 @@ theme: {
 }
 ```
 
-The color is applied as the `--accent` CSS variable and is available as the `accent` Tailwind color (`bg-accent`, `text-accent/70`, etc.), so it applies to the header, cards, detail panels, and lightbox. The default is the teal `#5b8592`.
+The color is applied as the `--accent` CSS variable and is available as the `accent` Tailwind color (`bg-accent`, `text-accent/70`, etc.), so it applies to the header, cards, detail panels, lightbox, browser theme color, and tab icon. Lighter and translucent versions (`accent-ink` for small text, `accent-soft` for tints) are mixed from it, so any accent stays readable. The default is the teal `#5b8592`.
+
+The rest of the palette lives as tokens in `src/App.css`: surfaces (`surface-0`…`surface-3`), hairlines (`line`, `line-strong`), and text (`ink-1`…`ink-4`), plus `item` for the current item's cover color.
 
 
 ## Deploying to GitHub Pages (Free)
@@ -212,7 +224,8 @@ To use a custom domain like `mytopten.com`:
 | `bun run preview` | Preview production build locally |
 | `bun run deploy` | Build and deploy to GitHub Pages |
 | `bun run lint` | Run ESLint |
-| `bun run images` | Generate resized image variants |
+| `bun run images` | Generate resized image variants, previews, and colors |
+| `bun run og` | Generate the link preview card and meta tags |
 | `bun run list:new <year> [--default]` | Scaffold an empty draft list for a new year |
 | `bun run list:default <year>` | Set the year shown by default |
 

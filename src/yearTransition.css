@@ -15,6 +15,9 @@
  *   intro     - intro paragraph: short slide + fade in the direction of travel
  *   listbar   - sticky "10 to 1" bar: glides to its new position
  *   list      - ranked items: same slide as the intro, slightly later
+ *
+ * The named-layer rules only apply while html[data-year-direction] is set, so
+ * other view transitions (the list/grid morph below) get plain crossfades.
  */
 
 .vt-year-header { view-transition-name: year-header; }
@@ -29,8 +32,8 @@
 .vt-year-list { view-transition-name: year-list; }
 
 :root {
-  --year-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --year-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --year-ease-out: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  --year-ease-in: var(--ease-in-quick, cubic-bezier(0.4, 0, 1, 1));
   --year-duration: 450ms;
   /* +1 moving to an older year (right in the switcher), -1 to a newer one */
   --year-dir: 1;
@@ -54,17 +57,17 @@ html[data-year-direction="newer"] { --year-dir: -1; }
 
 /* --- Header panel: grows/shrinks with the bottom border attached --- */
 
-::view-transition-group(year-header) {
+html[data-year-direction]::view-transition-group(year-header) {
   overflow: clip;
   /* Fills the panel while it's taller than the new snapshot */
   background: var(--color-zinc-900, #18181b);
 }
 
-::view-transition-old(year-header) {
+html[data-year-direction]::view-transition-old(year-header) {
   display: none;
 }
 
-::view-transition-new(year-header) {
+html[data-year-direction]::view-transition-new(year-header) {
   animation: none;
   /* Natural size, pinned to the bottom edge so the border tracks the resize */
   block-size: 100%;
@@ -74,22 +77,22 @@ html[data-year-direction="newer"] { --year-dir: -1; }
 
 /* --- Header backdrop: crossfade with a gentle zoom, clipped to the panel --- */
 
-::view-transition-group(year-backdrop) {
+html[data-year-direction]::view-transition-group(year-backdrop) {
   overflow: clip;
 }
 
-::view-transition-old(year-backdrop),
-::view-transition-new(year-backdrop) {
+html[data-year-direction]::view-transition-old(year-backdrop),
+html[data-year-direction]::view-transition-new(year-backdrop) {
   /* Fill the resizing panel instead of keeping the snapshot's own height */
   block-size: 100%;
   object-fit: cover;
 }
 
-::view-transition-old(year-backdrop) {
+html[data-year-direction]::view-transition-old(year-backdrop) {
   animation: year-fade-out 400ms ease-out both;
 }
 
-::view-transition-new(year-backdrop) {
+html[data-year-direction]::view-transition-new(year-backdrop) {
   animation: year-backdrop-in 800ms var(--year-ease-out) both;
 }
 
@@ -102,25 +105,25 @@ html[data-year-direction="newer"] { --year-dir: -1; }
 
 /* --- Heading: in-place crossfade (unchanged text stays perfectly still) --- */
 
-::view-transition-old(year-heading),
-::view-transition-new(year-heading) {
+html[data-year-direction]::view-transition-old(year-heading),
+html[data-year-direction]::view-transition-new(year-heading) {
   animation-duration: 250ms;
 }
 
 /* --- Year numbers: odometer roll (older = rolls down, newer = rolls up) --- */
 
-::view-transition-group(year-num-subtitle),
-::view-transition-group(year-num-badge) {
+html[data-year-direction]::view-transition-group(year-num-subtitle),
+html[data-year-direction]::view-transition-group(year-num-badge) {
   overflow: clip;
 }
 
-::view-transition-old(year-num-subtitle),
-::view-transition-old(year-num-badge) {
+html[data-year-direction]::view-transition-old(year-num-subtitle),
+html[data-year-direction]::view-transition-old(year-num-badge) {
   animation: year-roll-out 300ms var(--year-ease-in) both;
 }
 
-::view-transition-new(year-num-subtitle),
-::view-transition-new(year-num-badge) {
+html[data-year-direction]::view-transition-new(year-num-subtitle),
+html[data-year-direction]::view-transition-new(year-num-badge) {
   animation: year-roll-in 450ms var(--year-ease-out) 60ms both;
 }
 
@@ -140,18 +143,18 @@ html[data-year-direction="newer"] { --year-dir: -1; }
 
 /* --- Intro and list: outgoing slides away, incoming slides in --- */
 
-::view-transition-old(year-intro),
-::view-transition-old(year-list) {
+html[data-year-direction]::view-transition-old(year-intro),
+html[data-year-direction]::view-transition-old(year-list) {
   animation: year-content-out 200ms var(--year-ease-in) both;
 }
 
-::view-transition-new(year-intro),
-::view-transition-new(year-list) {
+html[data-year-direction]::view-transition-new(year-intro),
+html[data-year-direction]::view-transition-new(year-list) {
   animation: year-content-in var(--year-duration) var(--year-ease-out) both;
 }
 
-::view-transition-new(year-intro) { animation-delay: 60ms; }
-::view-transition-new(year-list) { animation-delay: 100ms; }
+html[data-year-direction]::view-transition-new(year-intro) { animation-delay: 60ms; }
+html[data-year-direction]::view-transition-new(year-list) { animation-delay: 100ms; }
 
 @keyframes year-content-out {
   to {
@@ -173,23 +176,47 @@ html[data-year-direction="newer"] { --year-dir: -1; }
 
 /* --- Switcher: label colours crossfade quickly in place --- */
 
-::view-transition-old(year-switcher),
-::view-transition-new(year-switcher) {
+html[data-year-direction]::view-transition-old(year-switcher),
+html[data-year-direction]::view-transition-new(year-switcher) {
   animation-duration: 250ms;
 }
 
 /* --- Active-year indicator: glides between buttons with a hint of settle --- */
 
-::view-transition-group(year-indicator) {
+html[data-year-direction]::view-transition-group(year-indicator) {
   animation-timing-function: cubic-bezier(0.3, 1.15, 0.5, 1);
 }
 
-::view-transition-old(year-indicator),
-::view-transition-new(year-indicator) {
+html[data-year-direction]::view-transition-old(year-indicator),
+html[data-year-direction]::view-transition-new(year-indicator) {
   /* Same outline before and after; skip the crossfade so it reads as one object */
   animation: none;
 }
 
-::view-transition-old(year-indicator) {
+html[data-year-direction]::view-transition-old(year-indicator) {
   display: none;
+}
+
+/*
+ * List <-> grid morph (runViewMorph in utils/yearTransition.ts).
+ *
+ * While html[data-view-morph] is set, every cover marked .vt-cover gets its
+ * own view-transition-name (from --vt-cover, e.g. cover-3), so each cover
+ * flies from its spot in one layout to its spot in the other. The names are
+ * only applied during the morph, so year switches still slide the list as
+ * one layer.
+ */
+
+html[data-view-morph] .vt-cover {
+  view-transition-name: var(--vt-cover);
+}
+
+html[data-view-morph]::view-transition-group(*) {
+  animation-duration: 550ms;
+  animation-timing-function: var(--year-ease-out);
+}
+
+html[data-view-morph]::view-transition-old(year-list),
+html[data-view-morph]::view-transition-new(year-list) {
+  animation-duration: 250ms;
 }

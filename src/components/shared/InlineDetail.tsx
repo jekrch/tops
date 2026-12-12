@@ -1,7 +1,9 @@
-import { type FC, type TransitionEvent, useMemo, useState } from "react";
-import { ArrowRight, ZoomIn } from "lucide-react";
+import { type FC, type ReactNode, type TransitionEvent, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Share2, ZoomIn } from "lucide-react";
 import { type RankItem } from "../../types/RankTypes";
-import { imageVariant } from "../../utils/imageVariant";
+import { imageColor, imageVariant } from "../../utils/imageVariant";
+import Img from "./Img";
 import { useImageLightbox } from "./useImageLightbox";
 
 interface InlineDetailProps {
@@ -9,10 +11,12 @@ interface InlineDetailProps {
   id: string;
   item: RankItem;
   isOpen: boolean;
-  /** Label above the review comment */
+  /** Label for the review comment */
   reviewLabel?: string;
   /** Called once the open animation has finished */
   onOpened?: () => void;
+  /** Share a link to this item */
+  onShare?: () => void;
 }
 
 /**
@@ -26,6 +30,7 @@ const RankInlineDetail: FC<InlineDetailProps> = ({
   isOpen,
   reviewLabel,
   onOpened,
+  onShare,
 }) => {
   const [hasOpened, setHasOpened] = useState(isOpen);
   if (isOpen && !hasOpened) setHasOpened(true);
@@ -40,6 +45,7 @@ const RankInlineDetail: FC<InlineDetailProps> = ({
     <div
       id={id}
       inert={!isOpen}
+      data-open={isOpen}
       onTransitionEnd={handleTransitionEnd}
       className={`
         grid transition-[grid-template-rows,opacity] duration-500 ease-in-out
@@ -47,7 +53,7 @@ const RankInlineDetail: FC<InlineDetailProps> = ({
       `}
     >
       <div className="min-h-0 overflow-hidden">
-        {hasOpened && <DetailContent item={item} reviewLabel={reviewLabel} />}
+        {hasOpened && <DetailContent item={item} reviewLabel={reviewLabel} onShare={onShare} />}
       </div>
     </div>
   );
@@ -57,164 +63,203 @@ function pickRandom<T>(values: T[]): T | null {
   return values.length > 0 ? values[Math.floor(Math.random() * values.length)] : null;
 }
 
-const DetailContent: FC<{ item: RankItem; reviewLabel?: string }> = ({
+/** "Read more at BOOM! Studios": the source's name when it's the same site, else the host */
+function linkLabel(item: RankItem): string {
+  try {
+    const host = new URL(item.link).hostname.replace(/^www\./, "");
+    const source = item.description_source;
+    if (source && new URL(source.link).hostname.replace(/^www\./, "") === host) return source.name;
+    return host;
+  } catch {
+    return "the publisher";
+  }
+}
+
+const DetailContent: FC<{ item: RankItem; reviewLabel?: string; onShare?: () => void }> = ({
   item,
   reviewLabel,
+  onShare,
 }) => {
   const allImages = useMemo(
     () => [item.cover_image, ...item.sample_images],
     [item.cover_image, item.sample_images]
   );
-  const lightbox = useImageLightbox(allImages, item.name);
+  const lightbox = useImageLightbox(allImages, item.name, imageColor(item.cover_image));
+  const stripRef = useRef<HTMLDivElement>(null);
 
   // Picked once when the content first mounts
   const [bgImage] = useState(() => pickRandom(item.sample_images));
 
+  const description = item.description.trim();
+
+  const scrollStrip = (direction: 1 | -1) => {
+    const strip = stripRef.current;
+    if (strip) strip.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   return (
     <>
-      <div className="bg-zinc-900/80 border-t border-zinc-800">
-        <div className="p-4 space-y-4">
-          {/* Cover and Basic Info Row */}
-          <div className="flex gap-4">
-            {/* Cover Image - Clickable */}
+      <div className="relative border-t border-line bg-surface-2/80">
+        {/* Wash in the item's own color */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklch,var(--color-item)_14%,transparent),transparent_65%)]"
+        />
+
+        <div className="stagger relative p-4 sm:p-5 space-y-6">
+          {/* Cover and credits */}
+          <div className="flex gap-4 sm:gap-5">
             <button
               {...lightbox.trigger(0)}
-              className="shrink-0 w-24 relative group cursor-zoom-in"
+              className="group relative shrink-0 w-28 sm:w-32 cursor-zoom-in ring-1 ring-line-strong hover:ring-accent transition-shadow duration-200"
             >
-              <div className="aspect-[2/3] overflow-hidden bg-zinc-800">
-                <div className="absolute top-0 right-0 w-0 h-0 border-t-[20px] border-t-accent/30 border-l-[20px] border-l-transparent z-2" />
-                <img
-                  src={imageVariant(item.cover_image, "sm")}
-                  alt={item.name}
-                  width={96}
-                  height={144}
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <ZoomOverlay iconClassName="w-6 h-6" overlayClassName="group-hover:bg-zinc-900/50" />
-              </div>
+              <Img
+                src={item.cover_image}
+                size="md"
+                alt={item.name}
+                className="aspect-[2/3] w-full"
+                imgClassName="transition-transform duration-500 ease-out-expo group-hover:scale-105"
+              />
+              <ZoomOverlay iconClassName="w-6 h-6" />
             </button>
 
-            {/* Attributions with Background Sample Image */}
-            <div className="flex-1 relative overflow-hidden rounded-r">
+            <div className="relative flex-1 min-w-0 overflow-hidden">
               {bgImage && (
-                <div className="absolute inset-0 pointer-events-none">
-                  <img
-                    src={imageVariant(bgImage, "md")}
-                    alt=""
-                    decoding="async"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 h-[440%] w-auto object-cover opacity-25"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-zinc-900 via-zinc-900/80 to-transparent" />
-                </div>
+                <img
+                  src={imageVariant(bgImage, "md")}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 [mask-image:linear-gradient(to_left,black,transparent_85%)]"
+                />
               )}
 
-              <div className="relative space-y-2 text-sm">
+              <div className="relative space-y-3">
                 {item.category && (
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-0.5 bg-zinc-800 text-accent text-xs font-semibold uppercase tracking-wider border-l-2 border-accent">
-                      {item.category}
-                    </span>
-                  </div>
+                  <span className="inline-block px-2 py-0.5 bg-surface-3 text-accent-ink text-xs font-semibold uppercase tracking-wider border-l-2 border-accent">
+                    {item.category}
+                  </span>
                 )}
-                {item.attributions.map((attr, idx) => (
-                  <AttributionRow
-                    key={idx}
-                    label={attr.label}
-                    values={attr.values}
-                  />
-                ))}
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+                  {item.attributions.map((attr) => (
+                    <div key={attr.label} className="contents">
+                      <dt className="font-semibold uppercase tracking-wider text-ink-4">{attr.label}</dt>
+                      <dd className="text-ink-2">{attr.values.join(", ")}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
           </div>
 
-          {/* Geometric Divider */}
-          <div className="flex items-center gap-2 py-1">
-            <div className="w-3 h-3 bg-accent/20 rotate-45" />
-            <div className="flex-1 h-px bg-gradient-to-r from-accent/40 to-transparent" />
-          </div>
-
-          {/* Description */}
-          <div className="space-y-1">
-            <p className="text-zinc-300 text-sm leading-relaxed whitespace-pre-line">
-              {item.description}
-            </p>
-            {item.description_source && (
-              <p className="text-xs text-zinc-500">
-                — via{" "}
-                <a
-                  href={item.description_source.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-accent/70 hover:text-accent underline underline-offset-2"
-                >
-                  {item.description_source.name}
-                </a>
-              </p>
-            )}
-          </div>
-
-          {/* Review Comment */}
+          {/* Review: the reason the item is on the list, so it leads */}
           {item.review_comment && (
-            <div className="relative bg-zinc-800/50 border-l-2 border-accent/60 p-3">
+            <figure className="relative pl-7 sm:pl-10">
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 left-0 text-5xl sm:text-6xl font-bold leading-none text-accent/50 select-none"
+              >
+                “
+              </span>
+              <blockquote className="text-ink-1 text-base sm:text-[1.0625rem] leading-relaxed whitespace-pre-line">
+                {item.review_comment}
+              </blockquote>
               {reviewLabel && (
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                    {reviewLabel}
-                  </span>
-                </div>
+                <figcaption className="mt-3 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-accent-ink">
+                  <span aria-hidden="true" className="w-4 h-px bg-accent" />
+                  {reviewLabel}
+                </figcaption>
               )}
-              <p className="text-zinc-300 text-sm leading-relaxed italic whitespace-pre-line">
-                "{item.review_comment}"
-              </p>
-            </div>
+            </figure>
           )}
 
-          {/* Sample Gallery */}
+          {/* Publisher description, de-emphasized */}
+          {description && (
+            <ClampedText id={`rank-${item.rank}-description`} text={description}>
+                {item.description_source && (
+                  <span>
+                    via{" "}
+                    <a
+                      href={item.description_source.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 decoration-accent/40"
+                    >
+                      {item.description_source.name}
+                    </a>
+                  </span>
+                )}
+            </ClampedText>
+          )}
+
+          {/* Sample pages: a snapping strip */}
           {item.sample_images.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                Sample Pages
-              </h4>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold uppercase tracking-widest text-ink-4">
+                  Sample Pages
+                </h4>
+                {item.sample_images.length > 3 && (
+                  <div className="hidden pointer-fine:flex gap-1">
+                    <StripButton label="Scroll samples left" onClick={() => scrollStrip(-1)}>
+                      <ChevronLeft className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                    </StripButton>
+                    <StripButton label="Scroll samples right" onClick={() => scrollStrip(1)}>
+                      <ChevronRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                    </StripButton>
+                  </div>
+                )}
+              </div>
+              <div
+                ref={stripRef}
+                className="no-scrollbar edge-fade -mx-4 sm:-mx-5 px-4 sm:px-5 flex gap-2 overflow-x-auto snap-x snap-mandatory scroll-px-4 sm:scroll-px-5 py-1"
+              >
                 {item.sample_images.map((img, idx) => (
                   <button
-                    key={idx}
+                    key={img}
                     {...lightbox.trigger(idx + 1)}
-                    className="relative w-16 h-20 overflow-hidden ring-1 ring-zinc-700 hover:ring-2 hover:ring-accent transition-all duration-200 group"
+                    className="group relative shrink-0 snap-start w-24 sm:w-28 ring-1 ring-line-strong hover:ring-2 hover:ring-accent transition-shadow duration-200 cursor-zoom-in"
                   >
-                    <img
-                      src={imageVariant(img, "sm")}
+                    <Img
+                      src={img}
+                      size="sm"
                       alt={`${item.name} sample ${idx + 1}`}
-                      width={64}
-                      height={80}
                       loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
+                      className="aspect-[2/3] w-full"
                     />
-                    <ZoomOverlay iconClassName="w-5 h-5" overlayClassName="group-hover:bg-zinc-900/60" />
+                    <ZoomOverlay iconClassName="w-5 h-5" />
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Link Button */}
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full py-2.5 px-4 bg-zinc-800 text-zinc-300 hover:bg-accent hover:text-zinc-900 active:bg-accent active:text-zinc-900 transition-all duration-300 font-semibold text-sm text-center uppercase tracking-wider border-1 border-zinc-700 hover:border-accent group"
-          >
-            <span className="flex items-center justify-center gap-2">
-              Read More
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-accent/60 text-accent-ink hover:bg-accent hover:border-accent hover:text-zinc-950 transition-colors duration-300"
+            >
+              Read more at {linkLabel(item)}
               <ArrowRight
                 aria-hidden="true"
-                className="w-4 h-4 transition-transform group-hover:translate-x-1"
+                className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
                 strokeWidth={2}
               />
-            </span>
-          </a>
+            </a>
+            {onShare && (
+              <button
+                type="button"
+                onClick={onShare}
+                className="inline-flex items-center gap-2 px-3 py-2.5 text-sm text-ink-3 border border-line-strong hover:text-ink-1 hover:border-ink-4 transition-colors duration-300"
+              >
+                <Share2 aria-hidden="true" className="w-4 h-4" strokeWidth={2} />
+                Share
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -223,32 +268,101 @@ const DetailContent: FC<{ item: RankItem; reviewLabel?: string }> = ({
   );
 };
 
-/** Darkening overlay with a zoom icon, shown when hovering an image tile. */
-const ZoomOverlay: FC<{ iconClassName: string; overlayClassName: string }> = ({
-  iconClassName,
-  overlayClassName,
+/** Length of the collapse/expand animation (ms) */
+const CLAMP_DURATION = 450;
+
+/**
+ * Text clamped to four lines with a soft fade, and a More/Less toggle when it
+ * actually overflows. Opening and closing animate the height (Web Animations
+ * on max-height, measured before and after the change) while the fade eases
+ * in or out (.clamp-fade in App.css). `children` go beside the toggle.
+ */
+const ClampedText: FC<{ id: string; text: string; children?: ReactNode }> = ({ id, text, children }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  // Measure while clamped (on mount and whenever the width changes)
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      if (el.dataset.clamped !== undefined) setOverflows(el.scrollHeight > el.clientHeight + 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggle = () => {
+    const el = ref.current;
+    const from = el?.getBoundingClientRect().height ?? 0;
+    flushSync(() => setOpen((value) => !value));
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = el.getBoundingClientRect().height;
+    el.animate([{ maxHeight: `${from}px` }, { maxHeight: `${to}px` }], {
+      duration: CLAMP_DURATION,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    });
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <p
+        ref={ref}
+        id={id}
+        data-clamped={!open || undefined}
+        data-faded={(!open && overflows) || undefined}
+        className="clamp-fade overflow-hidden text-ink-3 text-sm leading-relaxed whitespace-pre-line"
+      >
+        {text}
+      </p>
+      <p className="flex items-center gap-3 text-xs text-ink-4">
+        {overflows && (
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={open}
+            aria-controls={id}
+            className="group inline-flex items-center gap-1 font-semibold text-accent-ink hover:text-ink-1 transition-colors"
+          >
+            {open ? "Less" : "More"}
+            <ChevronDown
+              aria-hidden="true"
+              className={`w-3.5 h-3.5 transition-transform duration-[450ms] ease-out-expo ${open ? "rotate-180" : ""}`}
+              strokeWidth={2.5}
+            />
+          </button>
+        )}
+        {children}
+      </p>
+    </div>
+  );
+};
+
+const StripButton: FC<{ label: string; onClick: () => void; children: ReactNode }> = ({
+  label,
+  onClick,
+  children,
 }) => (
-  <div
-    className={`absolute inset-0 bg-zinc-900/0 ${overlayClassName} flex items-center justify-center transition-all duration-200`}
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    className="w-7 h-7 flex items-center justify-center text-ink-3 border border-line-strong hover:text-ink-1 hover:border-accent transition-colors"
   >
+    {children}
+  </button>
+);
+
+/** Darkening overlay with a zoom icon, shown when hovering an image tile. */
+const ZoomOverlay: FC<{ iconClassName: string }> = ({ iconClassName }) => (
+  <span className="absolute inset-0 flex items-center justify-center bg-zinc-950/0 group-hover:bg-zinc-950/50 transition-colors duration-200">
     <ZoomIn
       aria-hidden="true"
       className={`${iconClassName} text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200`}
       strokeWidth={2}
     />
-  </div>
-);
-
-const AttributionRow: FC<{ label: string; values: string[] }> = ({
-  label,
-  values,
-}) => (
-  <div className="flex items-start gap-2">
-    <span className="shrink-0 w-14 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-      {label}
-    </span>
-    <span className="text-zinc-300 text-xs">{values.join(", ")}</span>
-  </div>
+  </span>
 );
 
 export default RankInlineDetail;

@@ -4,21 +4,21 @@
  * The library's stylesheet is unlayered, so Tailwind utilities passed through
  * its `classNames` prop lose to it. These overrides are plain CSS scoped under
  * the root class (`classNames.root = "tops-lightbox"`) so they out-specify the
- * library's single-class rules. Colors are the Tailwind zinc values used
- * elsewhere in the app.
+ * library's single-class rules. Colors come from the theme tokens in App.css;
+ * --item-color is set on the portal wrapper by useImageLightbox.
  */
 
 .tops-lightbox {
   --rvl-accent: var(--accent);
-  --rvl-overlay-bg: rgba(0, 0, 0, 0.9);
+  --rvl-overlay-bg: rgba(6, 6, 8, 0.92);
   --rvl-backdrop-filter: blur(8px);
   --rvl-radius: 0;
   --rvl-counter-font-size: 0.875rem;
 
-  --tops-lb-btn-bg: rgba(24, 24, 27, 0.8); /* zinc-900/80 */
-  --tops-lb-btn-fg: #d4d4d8; /* zinc-300 */
-  --tops-lb-btn-border: #3f3f46; /* zinc-700 */
-  --tops-lb-btn-fg-active: #18181b; /* zinc-900 */
+  --tops-lb-btn-bg: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+  --tops-lb-btn-fg: var(--color-ink-2);
+  --tops-lb-btn-border: var(--color-line-strong);
+  --tops-lb-btn-fg-active: var(--color-surface-2);
 }
 
 /* Top bar: no gradient, p-4 at every width, dimmed while zoomed ------------ */
@@ -47,7 +47,7 @@
   border: 1px solid var(--tops-lb-btn-border);
   background: var(--tops-lb-btn-bg);
   color: var(--tops-lb-btn-fg);
-  backdrop-filter: none;
+  backdrop-filter: blur(12px);
   transition:
     color 0.2s,
     background-color 0.2s,
@@ -88,7 +88,8 @@
 }
 .tops-lightbox .rvl-counter {
   min-width: 4rem;
-  color: #71717a; /* zinc-500 */
+  color: var(--color-ink-4);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The footer wrapper spans the full width; only its content should take
@@ -110,4 +111,21 @@
   .tops-lightbox .rvl-img {
     max-width: calc(100vw - 10rem);
   }
+}
+
+/* A glow in the item's color behind the image ---------------------------- */
+
+.tops-lightbox .rvl-backdrop {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 50%,
+      color-mix(in oklch, var(--item-color, var(--accent)) 22%, transparent),
+      transparent 70%
+    ),
+    var(--rvl-overlay-bg);
+}
+
+.tops-lightbox :focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
 }

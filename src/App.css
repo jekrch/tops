@@ -1,45 +1,301 @@
 @import "tailwindcss";
 
-@theme {
-  --color-jk-teal: var(--jk-teal);
-
+@theme static {
   /* Extending Zinc with custom shades */
   --color-zinc-850: #1f1f23;
   --color-zinc-950: #0c0c0e;
 
+  /* Surfaces, back to front */
+  --color-surface-0: #0c0c0e; /* page */
+  --color-surface-1: #121215; /* list rows */
+  --color-surface-2: #18181b; /* header, panels */
+  --color-surface-3: #232327; /* controls */
+
+  /* Hairlines, in place of solid zinc borders */
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.13);
+
+  /* Text, brightest to dimmest; all at least 4.5:1 on surface-0..2 */
+  --color-ink-1: #f4f4f5;
+  --color-ink-2: #d4d4d8;
+  --color-ink-3: #a1a1aa;
+  --color-ink-4: #8b8b94;
+
   /* Self-hosted variable fonts, imported in main.tsx (overrides font-sans / font-mono) */
   --font-sans: "Space Grotesk Variable", Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion (also used by yearTransition.css) */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
 }
 
 /* The list's accent color (config.theme.accentColor), set on <html> by
-   MainTops. `inline` so utilities read --accent wherever it's overridden. */
+   MainTops, and each item's color (picked from its cover by
+   scripts/images.ts), set on its row. `inline` so utilities read the
+   variables wherever they're overridden. */
 @theme inline {
   --color-accent: var(--accent);
+  /* The accent lightened enough to read as small text on the dark surfaces */
+  --color-accent-ink: color-mix(in oklch, var(--accent), white 30%);
+  --color-accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+  --color-item: var(--item-color, var(--accent));
 }
 
 :root {
-  --jk-teal: #5b8592;
-  --accent: var(--jk-teal);
+  --accent: #5b8592;
+  color-scheme: dark;
 }
 
 html {
-  padding: env(safe-area-inset);
-  background-color: var(--jk-teal);
+  background-color: var(--color-surface-0);
 }
 
 body {
-  padding: 0;
-  @apply font-sans antialiased;
+  margin: 0;
+  @apply font-sans antialiased bg-surface-0 text-ink-1;
 }
 
 @layer base {
-  a:not([class*="nav"]) {
-    @apply text-[#527882] hover:text-[#354d53];
+  a {
+    color: var(--color-accent-ink);
+  }
+  a:hover {
+    color: var(--color-ink-1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, blockquote, dd {
+    text-wrap: pretty;
   }
 }
 
 ::selection {
   background: var(--accent);
   color: white;
+}
+
+/* Full-bleed controls (list rows) keep their focus ring inside their box */
+@utility focus-inset {
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* Hide a scroller's scrollbar (it still scrolls by touch, wheel and keys) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Fade a horizontal scroller's edges */
+@utility edge-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 1rem,
+    black calc(100% - 1.5rem),
+    transparent
+  );
+}
+
+/* Film grain over a positioned element: adds texture and hides banding */
+@utility grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px;
+  }
+}
+
+/* --- Images: crossfade in over their blur-up preview (see Img.tsx) --- */
+
+.img-fade {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out-expo);
+}
+.img-fade[data-loaded] {
+  opacity: 1;
+}
+.img-fade[data-loaded="instant"] {
+  transition: none;
+}
+
+/* --- Clamped text (InlineDetail's ClampedText): four lines, fading out --- */
+
+@property --clamp-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.clamp-fade {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--clamp-fade)), transparent);
+  transition: --clamp-fade 450ms var(--ease-out-expo);
+}
+.clamp-fade[data-clamped] {
+  max-height: 4lh;
+}
+.clamp-fade[data-faded] {
+  --clamp-fade: 1.75lh;
+}
+
+/* --- Header focus window (Header.tsx): sharp art where there's no text ---
+   Offsets are from the page center, which is also the center of the
+   max-w-7xl (80rem) content column, so the windows track the text at any
+   width: one between the title/intro and the author badge, and on very wide
+   screens a second, softer one in the empty left margin (sized in vw: the
+   header is always full width). */
+
+.focus-window {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .focus-window {
+    display: block;
+    mask-image: radial-gradient(250px 70% at calc(50% + 285px) 40%, black 25%, transparent 100%);
+  }
+}
+@media (min-width: 105rem) {
+  .focus-window {
+    mask-image:
+      radial-gradient(250px 70% at calc(50% + 285px) 40%, black 25%, transparent 100%),
+      radial-gradient(calc((100vw - 80rem) * 0.35) 80% at calc((100vw - 80rem) / 4) 45%, black 15%, transparent 100%);
+  }
+}
+
+/* --- Rank numerals: outlined until hovered or open --- */
+
+.rank-num {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #71717a;
+  transition:
+    color 300ms var(--ease-out-expo),
+    -webkit-text-stroke-color 300ms var(--ease-out-expo);
+}
+.group:hover .rank-num,
+.rank-num[data-active] {
+  color: var(--accent);
+  -webkit-text-stroke-color: transparent;
+}
+
+/* --- Row spotlight: a soft glow that follows the mouse --- */
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms;
+  background: radial-gradient(
+    28rem circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklch, var(--item-color, var(--accent)) 13%, transparent),
+    transparent 60%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* --- Scroll progress hairline (sticky list bar) --- */
+
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: left;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* --- Motion: page-load entrance, detail stagger, readout roll, drift --- */
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes bar-draw {
+  from { transform: scaleY(0); }
+}
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dir, 1) * 70%));
+  }
+}
+@keyframes drift {
+  from { transform: scale(1.03) translate(-1%, -0.5%); }
+  to { transform: scale(1.08) translate(1%, 0.75%); }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Once per page load (MainTops sets data-enter on its root) */
+  [data-enter] .enter {
+    animation: enter-up 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 50ms + 60ms);
+  }
+  [data-enter] .enter-bar {
+    transform-origin: top;
+    animation: bar-draw 800ms var(--ease-out-expo) 80ms both;
+  }
+
+  /* Detail panel content rises in as the panel opens */
+  [data-open="true"] .stagger > * {
+    animation: enter-up 550ms var(--ease-out-expo) both;
+  }
+  [data-open="true"] .stagger > :nth-child(1) { animation-delay: 80ms; }
+  [data-open="true"] .stagger > :nth-child(2) { animation-delay: 140ms; }
+  [data-open="true"] .stagger > :nth-child(3) { animation-delay: 200ms; }
+  [data-open="true"] .stagger > :nth-child(4) { animation-delay: 260ms; }
+  [data-open="true"] .stagger > :nth-child(5) { animation-delay: 320ms; }
+  [data-open="true"] .stagger > :nth-child(n + 6) { animation-delay: 380ms; }
+
+  .roll-in {
+    animation: roll-in 350ms var(--ease-out-expo) both;
+  }
+
+  .drift {
+    animation: drift 60s ease-in-out infinite alternate;
+  }
+
+  .toast-in {
+    animation: toast-in 300ms var(--ease-out-expo) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-fade {
+    transition: none;
+  }
 }

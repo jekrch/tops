@@ -40,6 +40,8 @@ export function useSelectedYear(): [string, (year: string) => void] {
       if (!isYearNavigable(next)) return;
       transitionTo(next, () => {
         const url = new URL(window.location.href);
+        // Item links (#3) belong to the year being left
+        url.hash = "";
         if (next === defaultYear) {
           url.searchParams.delete("year");
         } else {
