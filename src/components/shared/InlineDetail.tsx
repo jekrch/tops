@@ -118,7 +118,7 @@ const DetailContent: FC<{ item: RankItem; reviewLabel?: string; onShare?: () => 
                 size="md"
                 alt={item.name}
                 className="aspect-[2/3] w-full"
-                imgClassName="transition-transform duration-500 ease-out-expo group-hover:scale-105"
+                imgClassName="pointer-fine:will-change-[scale] group-hover:scale-105"
               />
               <ZoomOverlay iconClassName="w-6 h-6" />
             </button>

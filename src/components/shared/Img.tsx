@@ -42,7 +42,7 @@ const Img: FC<ImgProps> = ({ src, size, className = "", imgClassName = "", style
       {meta && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 scale-110 bg-cover bg-center blur-md"
+          className="img-lqip absolute inset-0 scale-110 bg-cover bg-center blur-md"
           style={{ backgroundImage: `url("${meta.lqip}")` }}
         />
       )}
@@ -50,7 +50,9 @@ const Img: FC<ImgProps> = ({ src, size, className = "", imgClassName = "", style
         ref={markIfComplete}
         src={imageVariant(src, size)}
         alt={alt}
-        decoding="async"
+        // Not decoding="async": an async image can paint blank for a frame
+        // when its layer is redrawn (e.g. as a hover transition starts or
+        // ends), which shows as a flicker over the preview.
         onLoad={markLoaded}
         onError={markLoaded}
         className={`img-fade relative block w-full h-full object-cover ${imgClassName}`}

@@ -10,6 +10,7 @@ import Toast, { type ToastMessage } from "./shared/Toast";
 import Header from "./Header";
 import ListBar, { type ListView } from "./ListBar";
 import GridView from "./GridView";
+import { currentIndexOf } from "../hooks/useScrollPosition";
 
 interface MainTopsProps {
   /** The list configuration to display */
@@ -27,9 +28,6 @@ interface MainTopsProps {
   /** Called when the user hovers or focuses a year, before picking it */
   onPreviewYear?: (year: string) => void;
 }
-
-/** A card counts as "current" once its top is this close to the viewport top */
-const CURRENT_THRESHOLD = 120;
 
 /** The entrance animation plays once per page load, not on year switches */
 let hasEntered = false;
@@ -102,7 +100,6 @@ const MainTops: FC<MainTopsProps> = ({
     () => new Set(initialRank === null ? [] : [initialRank])
   );
   const [view, setView] = useState<ListView>("list");
-  const [position, setPosition] = useState({ index: -1, direction: 1 });
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [enter] = useState(() => !hasEntered);
 
@@ -185,33 +182,6 @@ const MainTops: FC<MainTopsProps> = ({
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [items, expandAndScroll]);
 
-  // Track the item scrolled to, for the rail, readout and prev/next
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      let index = -1;
-      sortedItems.forEach((rankItem, i) => {
-        const el = cardRefs.current.get(rankItem.rank);
-        if (el && el.getBoundingClientRect().top <= CURRENT_THRESHOLD) index = i;
-      });
-      setPosition((prev) =>
-        prev.index === index ? prev : { index, direction: index > prev.index ? 1 : -1 }
-      );
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [sortedItems, view]);
-
   // Navigate to an item: expand it and scroll to it. Scroll right away (the
   // card's top doesn't move as it expands) and again once open, in case the
   // page was too short to reach it at first.
@@ -226,13 +196,15 @@ const MainTops: FC<MainTopsProps> = ({
     expandAndScroll(rankItem.rank);
   };
 
+  // Measured on demand: the scroll position lives in ListBar, so scrolling
+  // doesn't re-render the whole list
   const goToPrev = () => {
-    const { index } = position;
+    const index = currentIndexOf(sortedItems, cardRefs.current);
     navigateToIndex(index > 0 ? index - 1 : sortedItems.length - 1);
   };
 
   const goToNext = () => {
-    const { index } = position;
+    const index = currentIndexOf(sortedItems, cardRefs.current);
     navigateToIndex(index < sortedItems.length - 1 ? index + 1 : 0);
   };
 
@@ -400,8 +372,7 @@ const MainTops: FC<MainTopsProps> = ({
         <ListBar
           items={sortedItems}
           listSize={meta.listSize}
-          currentIndex={position.index}
-          direction={position.direction}
+          cards={cardRefs}
           prompt={expandedRanks.size > 0 || !content.expandPrompt ? "" : renderExpandPrompt(content.expandPrompt)}
           view={view}
           showViewToggle={showViewToggle}

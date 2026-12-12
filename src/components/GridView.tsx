@@ -33,7 +33,7 @@ const GridView: FC<GridViewProps> = ({ items, onSelect }) => (
                 alt={item.name}
                 loading={item.rank <= 5 ? "eager" : "lazy"}
                 style={coverMorphStyle(item.rank)}
-                className={`vt-cover aspect-[2/3] w-full ring-1 transition-[translate,box-shadow] duration-500 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_-16px_var(--color-item)] ${
+                className={`vt-cover aspect-[2/3] w-full ring-1 pointer-fine:will-change-transform transition-[translate,box-shadow] duration-500 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_-16px_var(--color-item)] ${
                   isTop ? "ring-accent" : "ring-line-strong"
                 }`}
               />

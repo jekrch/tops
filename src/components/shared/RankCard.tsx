@@ -76,7 +76,7 @@ const RankCard: FC<RankCardProps> = ({ item, isSelected, onClick, controls, feat
           loading={featured ? "eager" : "lazy"}
           style={coverMorphStyle(item.rank)}
           className={`
-            vt-cover shrink-0 aspect-[2/3] ring-1 transition-[translate,box-shadow] duration-500 ease-out-expo
+            vt-cover shrink-0 aspect-[2/3] ring-1 pointer-fine:will-change-transform transition-[translate,box-shadow] duration-500 ease-out-expo
             ${featured ? "w-24 sm:w-28" : "w-[4.5rem]"}
             ${isSelected
               ? "ring-accent/70 shadow-[0_10px_30px_-10px_var(--color-item)]"

@@ -1,4 +1,4 @@
-import { type CSSProperties, type FC, Fragment } from "react";
+import { type CSSProperties, type FC, Fragment, useEffect, useRef } from "react";
 import { type ListConfig, type ListMeta, fillTemplate } from "../types/ListConfig";
 
 interface HeaderProps {
@@ -46,7 +46,7 @@ function renderHighlighted(
  * Each layer drifts on the same clock, so stacked copies stay aligned.
  */
 const Panels: FC<{ images: string[]; className?: string }> = ({ images, className = "" }) => (
-  <div className={`absolute -inset-2 flex gap-1 drift will-change-transform ${className}`}>
+  <div className={`absolute -inset-2 flex gap-1 drift ${className}`}>
     {/* <img> rather than CSS backgrounds so the year transition can
         wait for them to decode before snapshotting */}
     {images.map((src, i) => (
@@ -72,9 +72,21 @@ const Header: FC<HeaderProps> = ({
 }) => {
   const { branding, meta, content } = config;
   const initials = branding.authorInitials?.split("") || [];
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Pause the backdrop drift while the header is out of view (.drift in App.css)
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      header.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header className="grain relative bg-surface-2 border-b border-line overflow-hidden vt-year-header">
+    <header ref={headerRef} className="grain relative bg-surface-2 border-b border-line overflow-hidden vt-year-header">
       {/* Backdrop: the year's art as panels, with an angled edge. Soft and
           shaded behind the text; sharp and bright in focus windows over the
           empty space beside it (wide screens only). */}

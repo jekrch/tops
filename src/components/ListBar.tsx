@@ -1,6 +1,7 @@
-import { type CSSProperties, type FC, type ReactNode } from "react";
+import { type CSSProperties, type FC, type ReactNode, type RefObject } from "react";
 import { ChevronDown, ChevronUp, ChevronsDownUp, ChevronsUpDown, LayoutGrid, Rows3 } from "lucide-react";
 import { type RankItem } from "../types/RankTypes";
+import { useScrollPosition } from "../hooks/useScrollPosition";
 
 export type ListView = "list" | "grid";
 
@@ -8,10 +9,8 @@ interface ListBarProps {
   /** Items in display order (highest rank first) */
   items: RankItem[];
   listSize: number;
-  /** Index (in `items`) of the item scrolled to, or -1 above the list */
-  currentIndex: number;
-  /** +1 when the current item moved down the list, -1 when it moved up */
-  direction: number;
+  /** The list's rows by rank, to track which one is scrolled to */
+  cards: RefObject<Map<number, HTMLElement>>;
   /** Shown in the readout above the list */
   prompt: ReactNode;
   view: ListView;
@@ -35,8 +34,7 @@ const iconBtn =
 const ListBar: FC<ListBarProps> = ({
   items,
   listSize,
-  currentIndex,
-  direction,
+  cards,
   prompt,
   view,
   showViewToggle,
@@ -48,10 +46,11 @@ const ListBar: FC<ListBarProps> = ({
   onToggleView,
 }) => {
   const hasItems = items.length > 0;
+  const { index: currentIndex, direction } = useScrollPosition(items, cards, view);
   const current = currentIndex >= 0 ? items[currentIndex] : undefined;
 
   return (
-    <div className="sticky top-0 z-20 bg-surface-0/85 backdrop-blur-md border-b border-line vt-year-listbar">
+    <div className="sticky top-0 z-20 bg-surface-0/95 pointer-fine:bg-surface-0/85 pointer-fine:backdrop-blur-md border-b border-line vt-year-listbar">
       <div className="flex items-center gap-3 sm:gap-4 h-14 px-4">
         {/* Rank rail */}
         {hasItems ? (
