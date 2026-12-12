@@ -108,10 +108,10 @@ const items: RankItem[] = [
     ],
     cover_image: `${SNAPS}/data/covers/concrete-stars-over-sand/dc3c854eb3e9.jpg`,
     sample_images: [
+      `${SNAPS}/images/concrete-stars-over-sand/issue-5-1795977174.jpg`,
       `${SNAPS}/images/concrete-stars-over-sand/issue-4-1791663166.jpg`,
       `${SNAPS}/images/concrete-stars-over-sand/issue-3-1788030630.jpg`,
       `${SNAPS}/images/concrete-stars-over-sand/issue-2-1785609082.jpg`,
-      `${SNAPS}/images/concrete-stars-over-sand/issue-1-1783290357.jpg`,
     ],
     description: "The Eisner, Harvey and Reuben Award-winning Concrete is back with a 5-part comics story of amnesia, wilderness, and suspense.\n\nConcrete has entered the desert and not come back. Larry and Maureen are frantic. …",
     description_source: { name: "Dark Horse Comics", link: "https://www.darkhorse.com/books/3003-953/concrete-stars-over-sand-tpb/" },
@@ -233,10 +233,10 @@ const items: RankItem[] = [
     ],
     cover_image: `${SNAPS}/data/covers/if-destruction-be-our-lot/9ae641fc7206.jpg`,
     sample_images: [
+      `${SNAPS}/images/if-destruction-be-our-lot/issue-6-1795391949.jpg`,
       `${SNAPS}/images/if-destruction-be-our-lot/issue-5-1792967478-v2.jpg`,
       `${SNAPS}/images/if-destruction-be-our-lot/issue-3-1784408227-v2.jpg`,
       `${SNAPS}/images/if-destruction-be-our-lot/issue-1-1780866258.jpg`,
-      `${SNAPS}/images/if-destruction-be-our-lot/issue-5-1792967519.jpg`,
     ],
     description: "Humanity is extinct and all that remains are the robots who once helped us. The robots who once helped us are happier now, doing their work without human interference. But not Abe. He believes there must be something more out there. After nearly getting killed, he's determined to wander the Earth until he finds it—or gets recycled trying.",
     description_source: { name: "Image Comics", link: "https://imagecomics.com/comics/releases/if-destruction-be-our-lot-1" },
