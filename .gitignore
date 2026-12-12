@@ -25,3 +25,6 @@ dist-ssr
 
 # Resized image variants (bun run images)
 public/images/generated
+
+# Planning notes
+[Pp][Ll][Aa][Nn]*.md
