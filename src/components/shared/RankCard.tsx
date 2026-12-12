@@ -34,7 +34,7 @@ const RankCard: FC<RankCardProps> = ({ item, isSelected, onClick, controls }) =>
         <div className={`
           shrink-0 w-12 h-12
           flex items-center justify-center
-          font-bold text-2xl
+          font-bold text-2xl tabular-nums
           transition-colors duration-300
           ${isSelected
             ? 'bg-accent text-zinc-900'

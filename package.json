@@ -14,6 +14,8 @@
     "list:default": "bun scripts/lists.ts default"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@jekrch/react-viewport-lightbox": "^1.0.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

@@ -7,8 +7,9 @@
   --color-zinc-850: #1f1f23;
   --color-zinc-950: #0c0c0e;
 
-  /* In v4 this overrides 'font-sans' */
-  --font-sans: Helvetica, Arial, sans-serif;
+  /* Self-hosted variable fonts, imported in main.tsx (overrides font-sans / font-mono) */
+  --font-sans: "Space Grotesk Variable", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* The list's accent color (config.theme.accentColor), set on <html> by
@@ -29,7 +30,7 @@ html {
 
 body {
   padding: 0;
-  @apply font-sans;
+  @apply font-sans antialiased;
 }
 
 @layer base {

@@ -235,7 +235,7 @@ const MainTops: FC<MainTopsProps> = ({
                       {branding.authorName}
                     </p>
                   )}
-                  <h1 className="text-4xl font-black tracking-tight">
+                  <h1 className="text-4xl font-bold tracking-[-0.035em]">
                     {renderHighlighted(meta.title, "{n}", meta, "text-accent")}
                   </h1>
                   {meta.subtitle && (
@@ -256,10 +256,10 @@ const MainTops: FC<MainTopsProps> = ({
               {initials.length >= 2 && (
                 <div className="hidden md:flex flex-col items-end gap-1">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-black text-accent leading-none">
+                    <span className="text-4xl font-bold tracking-[-0.035em] text-accent leading-none">
                       {initials[0]}
                     </span>
-                    <span className="text-4xl font-black text-zinc-600 leading-none">
+                    <span className="text-4xl font-bold tracking-[-0.035em] text-zinc-600 leading-none">
                       {initials[1]}
                     </span>
                   </div>
@@ -329,7 +329,7 @@ const MainTops: FC<MainTopsProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-zinc-800 rotate-45 flex items-center justify-center">
-                <span className="text-accent text-xs font-bold -rotate-45">
+                <span className="text-accent text-xs font-bold tabular-nums -rotate-45">
                   {meta.listSize}
                 </span>
               </div>
