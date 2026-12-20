@@ -242,4 +242,4 @@ To use a custom domain like `mytopten.com`:
 
 ## License
 
-MIT — use this however you like.
+[MIT](LICENSE): use this however you like.
