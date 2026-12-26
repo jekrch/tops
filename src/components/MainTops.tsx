@@ -392,9 +392,7 @@ const MainTops: FC<MainTopsProps> = ({
     }
   };
 
-  const footerLink = branding.authorLink
-    ? branding.authorLink.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
-    : null;
+  const footerLinks = [branding.authorLink, ...(branding.footerLinks ?? [])].filter((href) => !!href);
 
   return (
     <div className="min-h-screen bg-surface-0 text-ink-1" data-enter={enter || undefined}>
@@ -490,15 +488,20 @@ const MainTops: FC<MainTopsProps> = ({
                 j / k to move · esc to collapse{years.length > 1 ? " · [ ] to change year" : ""}
               </p>
             )}
-            {branding.authorLink && footerLink && (
-              <a
-                href={branding.authorLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink-4 hover:text-accent-ink text-xs transition-colors"
-              >
-                {footerLink}
-              </a>
+            {footerLinks.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+                {footerLinks.map((href) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-ink-4 hover:text-accent-ink text-xs transition-colors"
+                  >
+                    {href?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                  </a>
+                ))}
+              </div>
             )}
           </footer>
         </div>

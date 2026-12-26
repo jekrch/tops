@@ -12,6 +12,7 @@ const config: ListConfig = {
     authorName: "Jenny & Jacob's",
     authorInitials: "JJ",
     authorLink: "https://jacobkrch.com", // optional
+    footerLinks: ["https://snaps.jacobkrch.com"], // optional
   },
   meta: {
     title: "Top {n} {subject}",
@@ -24,6 +25,7 @@ const config: ListConfig = {
   content: {
     introText:
       "Jenny and I read an obnoxious number of comics this year, both new and old. For fun—and to soberly reflect on this recent obsession—we wrote up a list of the 2025 series that we enjoyed. And then we had to narrow that down (!) to a tidy top ten in the following order.",
+    headerLink: { text: "see more comic art we like at", linkText: "snaps", href: "https://snaps.jacobkrch.com" },
     expandPrompt: "{tap} to expand",
     reviewLabel: "J&J",
   },

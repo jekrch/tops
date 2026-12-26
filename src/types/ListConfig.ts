@@ -5,6 +5,8 @@ export interface ListBranding {
   authorInitials?: string;
   /** URL to author's site or social (optional) */
   authorLink?: string;
+  /** Extra small links shown beside authorLink in the footer (optional) */
+  footerLinks?: string[];
 }
 
 export interface ListMeta {
@@ -27,6 +29,8 @@ export interface ListMeta {
 export interface ListContent {
   /** Introductory paragraph shown below the header */
   introText?: string;
+  /** Small line at the bottom of the header, ending in a link: "{text} {linkText}" (optional) */
+  headerLink?: { text: string; linkText: string; href: string };
   /** Prompt shown when no items are expanded; {tap} becomes "tap" on touch screens and "click" with a mouse */
   expandPrompt?: string;
   /** Label above each item's review comment (e.g., "J&J"); defaults to authorInitials */

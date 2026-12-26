@@ -79,7 +79,8 @@ const config: ListConfig = {
   branding: {
     authorName: "Your Name's",      // Shown above the title
     authorInitials: "YN",           // Badge display (2 characters)
-    authorLink: "https://your.site" // Optional link
+    authorLink: "https://your.site", // Optional link
+    footerLinks: ["https://photos.your.site"] // Optional extra links in the footer
   },
   meta: {
     title: "Top {n} {subject}",     // {n} and {subject} are interpolated
@@ -92,6 +93,7 @@ const config: ListConfig = {
   },
   content: {
     introText: "A paragraph introducing your list...",
+    headerLink: { text: "see more at", linkText: "my site", href: "https://your.site" }, // Optional small line under the intro
     expandPrompt: "{tap} to expand", // Hint when nothing is expanded ({tap} = "tap"/"click")
     reviewLabel: "YN",              // Optional label on review comments (defaults to authorInitials)
     featureTop: true,               // Optional: larger featured row for #1 (default true)

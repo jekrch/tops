@@ -9,7 +9,8 @@ const config: ListConfig = {
   branding: {
     authorName: "Jenny & Jacob's",
     authorInitials: "JJ",
-    authorLink: "https://jacobkrch.com"
+    authorLink: "https://jacobkrch.com",
+    footerLinks: ["https://snaps.jacobkrch.com"]
   },
   meta: {
     title: "Top {n} {subject}",
@@ -22,6 +23,7 @@ const config: ListConfig = {
   },
   content: {
     introText: "Jenny and I are back this year with 10 more new and ongoing series that rocked our socks.",
+    headerLink: { text: "see more comic art we like at", linkText: "snaps", href: "https://snaps.jacobkrch.com" },
     expandPrompt: "{tap} to expand",
     reviewLabel: "J&J"
   },
@@ -51,7 +53,6 @@ const items: RankItem[] = [
       `${SNAPS}/images/minor-arcana/issue-20-1794166220-v2.jpg`,
       `${SNAPS}/images/minor-arcana/issue-20-1794165565.jpg`,
       `${SNAPS}/images/minor-arcana/issue-19-1791863635.jpg`,
-      `${SNAPS}/images/minor-arcana/issue-19-1791860725.jpg`,
       `${SNAPS}/images/minor-arcana/issue-19-1791743145.jpg`,
       `${SNAPS}/images/minor-arcana/issue-18-1788736869.jpg`,
       `${SNAPS}/images/minor-arcana/issue-18-1788736628.jpg`,

@@ -232,6 +232,20 @@ const Header: FC<HeaderProps> = ({
               </p>
             </div>
           )}
+
+          {content.headerLink && (
+            <p className="enter mt-5 text-ink-4 text-xs" style={enter(5)}>
+              {content.headerLink.text}{" "}
+              <a
+                href={content.headerLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-accent-ink hover:decoration-accent transition-colors"
+              >
+                {content.headerLink.linkText}
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </header>
