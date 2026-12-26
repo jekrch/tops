@@ -20,6 +20,8 @@ export interface ListMeta {
   year?: string | number;
   /** Browser tab title (e.g., "J&J's {year} Top Comics"); supports {year}, {n}, {subject} */
   pageTitle?: string;
+  /** Link preview title (e.g., "our favs from {year}"), same placeholders; defaults to pageTitle */
+  shareTitle?: string;
 }
 
 export interface ListContent {

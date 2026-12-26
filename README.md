@@ -87,7 +87,8 @@ const config: ListConfig = {
     subject: "Albums",              // What you're ranking
     subtitle: "My Favorites of {year}",
     year: 2025,
-    pageTitle: "My {year} Top Albums" // Optional browser tab title
+    pageTitle: "My {year} Top Albums", // Optional browser tab title
+    shareTitle: "our favs from {year}" // Optional link preview title (defaults to pageTitle)
   },
   content: {
     introText: "A paragraph introducing your list...",
@@ -158,7 +159,7 @@ The same step writes `src/generated/imageMeta.ts` (gitignored) with each image's
 
 ### Link previews
 
-`bun run build` also runs `bun run og`, which renders a 1200×630 preview card for the default year (`public/images/generated/og.jpg`) and writes the page title, description, and Open Graph / Twitter tags into `index.html`. Image URLs are absolute when `public/CNAME` names your domain.
+`bun run build` also runs `bun run og`, which renders a 1200×630 preview card of the top three covers for the default year (`public/images/generated/og.jpg`) and writes the page title and Open Graph / Twitter tags into `index.html`. Image URLs are absolute when `public/CNAME` names your domain.
 
 
 ## Theming

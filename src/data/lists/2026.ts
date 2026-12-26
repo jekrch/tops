@@ -17,7 +17,8 @@ const config: ListConfig = {
     subject: "Comic Series",
     subtitle: "Our Favorite Reads of {year}",
     year: 2026,
-    pageTitle: "J&J's {year} Top Comics"
+    pageTitle: "J&J's {year} Top Comics",
+    shareTitle: "our favs from {year}"
   },
   content: {
     introText: "Jenny and I are back this year with 10 more new and ongoing series that rocked our socks.",

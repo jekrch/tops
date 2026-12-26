@@ -8,7 +8,7 @@ const escapeAttr = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /**
- * Writes the default year's title, description and social preview tags
+ * Writes the default year's title and social preview tags
  * (from src/generated/siteMeta.json, made by `bun run og`) into index.html,
  * since link-preview crawlers don't run the app. In builds it also preloads
  * the main font file, whose name is only known once it's hashed.
@@ -49,18 +49,14 @@ function siteMeta(): Plugin {
           injectTo: 'head',
         })
         tags.push(
-          meta({ name: 'description', content: site.description }),
           meta({ property: 'og:type', content: 'website' }),
-          meta({ property: 'og:site_name', content: site.siteName }),
-          meta({ property: 'og:title', content: site.title }),
-          meta({ property: 'og:description', content: site.description }),
+          meta({ property: 'og:title', content: site.shareTitle }),
           meta({ property: 'og:image', content: site.image }),
           meta({ property: 'og:image:width', content: '1200' }),
           meta({ property: 'og:image:height', content: '630' }),
           meta({ property: 'og:image:alt', content: site.imageAlt }),
           meta({ name: 'twitter:card', content: 'summary_large_image' }),
-          meta({ name: 'twitter:title', content: site.title }),
-          meta({ name: 'twitter:description', content: site.description }),
+          meta({ name: 'twitter:title', content: site.shareTitle }),
           meta({ name: 'twitter:image', content: site.image }),
         )
         if (site.url) tags.push(meta({ property: 'og:url', content: site.url }))
