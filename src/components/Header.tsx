@@ -113,7 +113,7 @@ const Header: FC<HeaderProps> = ({
         </div>
       )}
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-9 sm:pt-14 sm:pb-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-14">
         <div className="flex flex-col gap-7">
           {/* Title Block */}
           <div className="flex items-center justify-between gap-6 vt-year-heading">
@@ -232,21 +232,25 @@ const Header: FC<HeaderProps> = ({
               </p>
             </div>
           )}
-
-          {content.headerLink && (
-            <p className="enter mt-5 text-ink-4 text-xs" style={enter(5)}>
-              {content.headerLink.text}{" "}
-              <a
-                href={content.headerLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-accent-ink hover:decoration-accent transition-colors"
-              >
-                {content.headerLink.linkText}
-              </a>
-            </p>
-          )}
         </div>
+
+        {/* Tucked against the hero's bottom edge, clear of the intro */}
+        {content.headerLink && (
+          <p
+            className="enter absolute bottom-2 left-4 sm:left-6 text-ink-4 text-[0.6875rem] leading-4"
+            style={enter(5)}
+          >
+            {content.headerLink.text}{" "}
+            <a
+              href={content.headerLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-4 underline decoration-line-strong underline-offset-2 hover:text-accent-ink hover:decoration-accent transition-colors"
+            >
+              {content.headerLink.linkText}
+            </a>
+          </p>
+        )}
       </div>
     </header>
   );
