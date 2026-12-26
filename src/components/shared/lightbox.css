@@ -93,11 +93,12 @@
 }
 
 /* The footer wrapper spans the full width; only its content should take
-   clicks, so the zoomed-state reset button underneath stays reachable. */
+   clicks, and none while it's hidden (zoomed), so the reset button underneath
+   stays reachable. */
 .tops-lightbox .rvl-footer {
   pointer-events: none;
 }
-.tops-lightbox .rvl-footer > * {
+.tops-lightbox .rvl-footer > :not(.pointer-events-none) {
   pointer-events: auto;
 }
 

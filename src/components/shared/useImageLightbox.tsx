@@ -36,6 +36,8 @@ export function useImageLightbox(images: string[], name: string, color?: string)
     loop: true,
     closeOnBackdropClick: true,
     showZoomControls: false,
+    // A plain mouse wheel zooms toward the cursor (the default only pans)
+    wheel: "zoom",
     // No custom getOrigin: the default returns the trigger button, and the
     // library reads the object-cover crop from the <img> inside it. Handing it
     // the <img> directly skips that lookup, so the open/close zoom stretches

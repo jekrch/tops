@@ -23,7 +23,7 @@ export const ZoomHint: FC<SlotProps> = ({ ctx }) => {
   const action = ctx.isTouchDevice ? "double-tap" : "double-click";
   return (
     <span className="hidden sm:block mr-2 text-ink-4 text-xs">
-      {ctx.isZoomed ? `drag to pan • ${action} to reset` : `${action} to zoom`}
+      {ctx.isZoomed ? `drag to pan • ${action} to reset` : `${ctx.isTouchDevice ? action : "scroll or double-click"} to zoom`}
     </span>
   );
 };
