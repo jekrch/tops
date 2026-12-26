@@ -119,7 +119,7 @@ const items: RankItem[] = [
     ],
     description: "The Eisner, Harvey and Reuben Award-winning Concrete is back with a 5-part comics story of amnesia, wilderness, and suspense.\n\nConcrete has entered the desert and not come back. Larry and Maureen are frantic. …",
     description_source: { name: "Dark Horse Comics", link: "https://www.darkhorse.com/books/3003-953/concrete-stars-over-sand-tpb/" },
-    review_comment: "I had no idea this would be Chadwick's final series until the last issue, but he ended so strong! I think this sits well beside his best work (though I've only read about a third of the full series so far. All very touching and effective for me).\n\nHe has a slow, biographical, realist kind of style that I don't get from any other creator. Cheers to an incredible career in comics!",
+    review_comment: "I had no idea this would be Chadwick's final series until the last issue, but he ended so strong! I think this sits well beside his best work (though I've only read about a third of the full series so far. All very touching and effective for me).\n\nHe has a slow, biographical, realist kind of style that I don't get from any other creator. If you're not reading his personal essays at the end of each issue, you're missing out on some meaning. Cheers to an incredible career in comics!",
     link: "https://www.darkhorse.com/books/3003-953/concrete-stars-over-sand-tpb/",
   },
   {
@@ -134,6 +134,8 @@ const items: RankItem[] = [
     ],
     cover_image: `${SNAPS}/data/covers/universal-monsters-the-bride-of-frankenstein-lives/7829201a9eb8.jpg`,
     sample_images: [
+      `${SNAPS}/images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323089-v2.jpg`,
+      `${SNAPS}/images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323112-v2.jpg`,
       `${SNAPS}/images/bride-of-frankenstein-lives/issue-2-1795910402-v2.jpg`,
       `${SNAPS}/images/universal-monsters-the-bride-of-frankenstein-lives/issue-1-1793576050.jpg`,
     ],
