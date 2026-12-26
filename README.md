@@ -186,13 +186,9 @@ Your fork includes a GitHub Action that automatically builds and deploys your si
 2. Under "Build and deployment", set:
    - **Source:** GitHub Actions
 
-3. Update `vite.config.ts` with your repository name:
-```typescript
-export default defineConfig({
-  base: '/YOUR_REPO_NAME/',
-  // ...
-})
-```
+3. Delete `public/CNAME`, which names this repo's own domain, or replace its contents with yours.
+
+   Image paths start at the root of the domain, so the site has to be served from there: either use a custom domain (below), or name your repository `YOUR_USERNAME.github.io`. Under `YOUR_USERNAME.github.io/YOUR_REPO_NAME/`, images won't load. Leave `base: '/'` in `vite.config.ts` as it is.
 
 4. Commit and push your changes:
 ```bash
@@ -203,7 +199,7 @@ git push
 
 5. The GitHub Action will automatically build and deploy your site
 
-6. Your site will be available at `https://YOUR_USERNAME.github.io/YOUR_REPO_NAME/`
+6. Your site will be available at `https://YOUR_USERNAME.github.io/`, or at your custom domain
 
 ### Custom Domain (Optional)
 
@@ -212,7 +208,7 @@ To use a custom domain like `mytopten.com`:
 1. Go to **Settings → Pages**
 2. Enter your domain under "Custom domain"
 3. Update your DNS settings as prompted
-4. Set `base: '/'` in `vite.config.ts`
+4. Put the domain in `public/CNAME`, so link previews use its address
 
 
 ## Scripts
@@ -222,7 +218,7 @@ To use a custom domain like `mytopten.com`:
 | `bun run dev` | Start development server |
 | `bun run build` | Build for production |
 | `bun run preview` | Preview production build locally |
-| `bun run deploy` | Build and deploy to GitHub Pages |
+| `bun run deploy` | Build and push `dist` to a `gh-pages` branch (not needed with the GitHub Action) |
 | `bun run lint` | Run ESLint |
 | `bun run images` | Generate resized image variants, previews, and colors |
 | `bun run og` | Generate the link preview card and meta tags |
